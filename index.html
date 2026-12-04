@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f766e">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>OT Case Log</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%230f766e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='110' fill='url(%23g)'/%3E%3Ccircle cx='256' cy='180' r='78' fill='%23bae6fd'/%3E%3Ccircle cx='150' cy='210' r='56' fill='%237dd3fc'/%3E%3Ccircle cx='362' cy='210' r='56' fill='%237dd3fc'/%3E%3Cpath fill='%23ffffff' d='M120 410c0-55 45-95 100-95h72c55 0 100 40 100 95v22H120v-22z'/%3E%3Crect x='236' y='345' width='40' height='12' rx='4' fill='%230f766e'/%3E%3Crect x='250' y='331' width='12' height='40' rx='4' fill='%230f766e'/%3E%3C/svg%3E">
+    <script>
+        const otAppIcon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%230f766e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='110' fill='url(%23g)'/%3E%3Ccircle cx='256' cy='180' r='78' fill='%23bae6fd'/%3E%3Ccircle cx='150' cy='210' r='56' fill='%237dd3fc'/%3E%3Ccircle cx='362' cy='210' r='56' fill='%237dd3fc'/%3E%3Cpath fill='%23ffffff' d='M120 410c0-55 45-95 100-95h72c55 0 100 40 100 95v22H120v-22z'/%3E%3Crect x='236' y='345' width='40' height='12' rx='4' fill='%230f766e'/%3E%3Crect x='250' y='331' width='12' height='40' rx='4' fill='%230f766e'/%3E%3C/svg%3E";
+        const manifest = {
+            name: "OT Case Log - Nursing Tracker",
+            short_name: "OT Case Log",
+            start_url: window.location.href,
+            display: "standalone",
+            background_color: "#f8fafc",
+            theme_color: "#0f766e",
+            orientation: "portrait",
+            icons: [{
+                src: otAppIcon,
+                sizes: "512x512",
+                type: "image/svg+xml",
+                purpose: "any maskable"
+            }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+        const manifestURL = URL.createObjectURL(blob);
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = manifestURL;
+        document.head.appendChild(link);
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f1f5f9;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background-color: #f8fafc;
+            box-shadow: 0 0 25px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            padding-bottom: 85px;
+        }
+        .ripple {
+            transition: transform 0.1s ease-in-out;
+        }
+        .ripple:active {
+            transform: scale(0.97);
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+<div class="app-container" id="app">
+    <!-- Top App Bar -->
+    <header class="bg-teal-700 text-white px-4 pt-5 pb-4 shadow-md sticky top-0 z-20">
+        <div class="flex justify-between items-center mb-3">
+            <div class="flex items-center space-x-2.5">
+                <div class="bg-teal-600 p-2 rounded-lg border border-teal-500">
+                    <i class="fa-solid fa-heart-pulse text-xl text-teal-100"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-wide leading-tight">OT Case Log</h1>
+                    <p class="text-xs text-teal-200">Nursing Assistance Tracker</p>
+                </div>
+            </div>
+            
+            <!-- Month Selector -->
+            <div class="flex items-center bg-teal-800 rounded-lg px-2 py-1 border border-teal-600">
+                <button onclick="changeMonth(-1)" class="p-1 text-teal-200 hover:text-white">
+                    <i class="fa-solid fa-chevron-left text-xs"></i>
+                </button>
+                <span id="currentMonthDisplay" class="text-xs font-semibold px-2 min-w-[90px] text-center">Dec 2026</span>
+                <button onclick="changeMonth(1)" class="p-1 text-teal-200 hover:text-white">
+                    <i class="fa-solid fa-chevron-right text-xs"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Quick Stats Banner -->
+        <div class="grid grid-cols-3 gap-2 bg-teal-800/60 rounded-xl p-2.5 text-center border border-teal-600/50">
+            <div>
+                <p class="text-[10px] uppercase tracking-wider text-teal-200">Total Cases</p>
+                <p id="headerTotalCases" class="text-lg font-bold text-white">0</p>
+            </div>
+            <div class="border-x border-teal-600/50">
+                <p class="text-[10px] uppercase tracking-wider text-teal-200">Active Staff</p>
+                <p id="headerTotalStaff" class="text-lg font-bold text-white">27</p>
+            </div>
+            <div>
+                <p class="text-[10px] uppercase tracking-wider text-teal-200">Top Dept</p>
+                <p id="headerTopDept" class="text-sm font-bold text-amber-300 truncate px-1">-</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Views -->
+    <main class="flex-1 p-4 overflow-y-auto">
+        
+        <!-- VIEW 1: LOG CASE -->
+        <section id="view-log" class="space-y-4">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-3 flex items-center">
+                    <i class="fa-solid fa-plus-circle text-teal-600 mr-2"></i> Log Assisted Case
+                </h2>
+
+                <!-- Date Picker -->
+                <div class="mb-4">
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Procedure Date</label>
+                    <input type="date" id="caseDate" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-teal-600">
+                </div>
+
+                <!-- Step 1: Select Department -->
+                <div class="mb-4">
+                    <label class="block text-xs font-semibold text-slate-500 mb-2">1. Select Department</label>
+                    <div id="deptGrid" class="grid grid-cols-2 gap-2"></div>
+                </div>
+
+                <!-- Step 2: Select Nursing Staff -->
+                <div class="mb-4">
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="block text-xs font-semibold text-slate-500">2. Select Assisting Nurse(s)</label>
+                        <span class="text-[11px] text-teal-600 font-medium">Tap to select multiple</span>
+                    </div>
+                    <input type="text" id="staffSearchLog" placeholder="Search nurse name..." onkeyup="renderStaffSelector()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs mb-2 focus:outline-none focus:border-teal-600">
+                    <div id="staffSelectGrid" class="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto p-1 bg-slate-50 rounded-xl border border-slate-100"></div>
+                </div>
+
+                <!-- Optional Note -->
+                <div class="mb-4">
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Procedure / Notes (Optional)</label>
+                    <input type="text" id="caseNote" placeholder="e.g., Cataract, Appendectomy, LSCS..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-teal-600">
+                </div>
+
+                <!-- Submit Button -->
+                <div class="flex space-x-2">
+                    <button id="submitCaseBtn" onclick="saveCaseLog()" class="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-bold py-3.5 rounded-xl shadow-md shadow-teal-600/20 ripple flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-check"></i>
+                        <span id="submitCaseBtnText">Save Case Entry</span>
+                    </button>
+                    <button id="cancelEditBtn" onclick="cancelEditCase()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-3.5 rounded-xl ripple">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+
+            <!-- Recent Logs -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider">Recent Logs This Month</h3>
+                    <span id="recentCountBadge" class="bg-teal-100 text-teal-800 text-[10px] font-bold px-2 py-0.5 rounded-full">0 cases</span>
+                </div>
+                <div id="recentLogsList" class="space-y-2.5"></div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: MONTHLY REPORTS -->
+        <section id="view-reports" class="hidden space-y-4">
+            <div class="flex justify-between items-center bg-teal-50 border border-teal-200 rounded-xl p-3">
+                <div>
+                    <h3 class="text-sm font-bold text-teal-900">Monthly Summary</h3>
+                    <p class="text-xs text-teal-700">Export report for hospital records</p>
+                </div>
+                <button onclick="exportCSV()" class="bg-teal-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow-sm ripple flex items-center space-x-1.5">
+                    <i class="fa-solid fa-file-excel"></i>
+                    <span>Export CSV</span>
+                </button>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-3">Department-Wise Cases</h2>
+                <div id="deptReportList" class="space-y-3"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                <div class="flex justify-between items-center mb-3">
+                    <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wider">Staff Assistance Count</h2>
+                    <select id="reportDeptFilter" onchange="renderReports()" class="text-xs bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 font-medium text-slate-700 focus:outline-none">
+                        <option value="ALL">All Departments</option>
+                    </select>
+                </div>
+                <div id="staffReportList" class="divide-y divide-slate-100"></div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: MANAGE NURSING STAFF -->
+        <section id="view-staff" class="hidden space-y-4">
+            <!-- Backup & Restore Data Card -->
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 shadow-sm space-y-3">
+                <div>
+                    <h3 class="text-xs font-bold text-amber-900 uppercase tracking-wider flex items-center">
+                        <i class="fa-solid fa-shield-halved text-amber-600 mr-1.5"></i> Backup & Restore Your Data
+                    </h3>
+                    <p class="text-[11px] text-amber-800 mt-0.5">Save a backup file to your phone so you never lose your case logs or staff list.</p>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="exportBackupJSON()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl shadow-sm ripple flex items-center justify-center space-x-1.5">
+                        <i class="fa-solid fa-file-export"></i>
+                        <span>Save Backup</span>
+                    </button>
+                    <label class="bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold py-2.5 px-3 rounded-xl shadow-sm ripple flex items-center justify-center space-x-1.5 cursor-pointer">
+                        <i class="fa-solid fa-file-import"></i>
+                        <span>Restore Backup</span>
+                        <input type="file" id="restoreFileInput" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Direct App File Download Card for Phone/Laptop -->
+            <div class="bg-teal-50 border border-teal-200 rounded-2xl p-4 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <div class="pr-2">
+                        <h3 class="text-xs font-bold text-teal-900 uppercase tracking-wider">Save App File to Phone</h3>
+                        <p class="text-[11px] text-teal-700 mt-0.5">Download <code>ot_nursing_tracker.html</code> directly to your Downloads folder.</p>
+                    </div>
+                    <button onclick="downloadAppHTML()" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm ripple shrink-0 flex items-center space-x-1.5">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Download</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Add New Nurse -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-3">Add New Nursing Staff</h2>
+                <div class="flex space-x-2">
+                    <input type="text" id="newNurseName" placeholder="Enter Nurse Name (e.g. Sr. Anjali)" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-teal-600">
+                    <button onclick="addNurse()" class="bg-teal-600 text-white px-4 py-2 rounded-xl font-bold text-sm ripple">
+                        <i class="fa-solid fa-plus"></i> Add
+                    </button>
+                </div>
+            </div>
+
+            <!-- Roster List -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                <div class="flex justify-between items-center mb-3">
+                    <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wider">OT Nursing Roster (<span id="rosterCount">27</span>)</h2>
+                    <button onclick="resetDemoData()" class="text-[11px] text-rose-600 font-semibold underline">Reset Data</button>
+                </div>
+                <div id="staffManageList" class="divide-y divide-slate-100"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Custom Message Modal (Replaces native confirm/prompt for mobile reliability) -->
+    <div id="customDialogModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-[360px] rounded-2xl p-5 shadow-2xl">
+            <h3 id="dialogTitle" class="text-base font-bold text-slate-800 mb-1">Confirm</h3>
+            <p id="dialogMessage" class="text-xs text-slate-600 mb-3"></p>
+            <input type="text" id="dialogInput" class="hidden w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm mb-4 focus:outline-none focus:border-teal-600">
+            <div class="flex space-x-2 justify-end">
+                <button id="dialogCancelBtn" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+                <button id="dialogConfirmBtn" class="px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Staff Detail Modal -->
+    <div id="staffModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-[480px] max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl transform transition-all">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3 mb-3 shrink-0">
+                <div>
+                    <h3 id="modalNurseName" class="text-lg font-bold text-slate-800">Nurse Name</h3>
+                    <p id="modalMonthLabel" class="text-xs text-slate-500">Monthly Breakdown</p>
+                </div>
+                <button onclick="closeStaffModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <div class="overflow-y-auto flex-1 pr-1 space-y-4 mb-4">
+                <div>
+                    <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Department Summary</p>
+                    <div id="modalDeptBreakdown" class="space-y-2"></div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Specific Cases Assisted</p>
+                        <span id="modalSpecificCount" class="text-[10px] font-bold bg-teal-100 text-teal-800 px-2 py-0.5 rounded-full">0 cases</span>
+                    </div>
+                    <div id="modalSpecificCasesList" class="space-y-2"></div>
+                </div>
+            </div>
+
+            <div class="flex space-x-2 shrink-0 pt-2 border-t border-slate-100">
+                <button onclick="renameCurrentModalNurse()" class="flex-1 bg-slate-100 text-slate-700 font-semibold py-2.5 rounded-xl text-xs">
+                    <i class="fa-solid fa-pen mr-1"></i> Rename Staff
+                </button>
+                <button onclick="deleteCurrentModalNurse()" class="bg-rose-50 text-rose-600 font-semibold px-4 py-2.5 rounded-xl text-xs">
+                    <i class="fa-solid fa-trash"></i> Remove
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Department Cases Modal -->
+    <div id="deptModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-[480px] max-h-[85vh] flex flex-col rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3 mb-3 shrink-0">
+                <div>
+                    <h3 id="deptModalTitle" class="text-lg font-bold text-slate-800">Department Cases</h3>
+                    <p id="deptModalSubtitle" class="text-xs text-slate-500">All logged cases</p>
+                </div>
+                <button onclick="closeDeptModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="deptModalCasesList" class="overflow-y-auto flex-1 space-y-2 pr-1"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-20 left-1/2 transform -translate-x-1/2 bg-slate-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50 flex items-center space-x-2">
+        <i class="fa-solid fa-circle-check text-teal-400"></i>
+        <span id="toastMsg">Saved!</span>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-full max-w-[480px] bg-white border-t border-slate-200 flex justify-around py-2 px-1 z-30 shadow-[0_-4px_10px_rgba(0,0,0,0.03)]">
+        <button onclick="switchTab('log')" id="nav-log" class="flex-1 flex flex-col items-center py-1 text-teal-700 font-bold">
+            <div class="bg-teal-100 px-4 py-1 rounded-full mb-0.5">
+                <i class="fa-solid fa-notes-medical text-base"></i>
+            </div>
+            <span class="text-[11px]">Log Case</span>
+        </button>
+        <button onclick="switchTab('reports')" id="nav-reports" class="flex-1 flex flex-col items-center py-1 text-slate-400 font-medium">
+            <div class="px-4 py-1 rounded-full mb-0.5">
+                <i class="fa-solid fa-chart-pie text-base"></i>
+            </div>
+            <span class="text-[11px]">Monthly Report</span>
+        </button>
+        <button onclick="switchTab('staff')" id="nav-staff" class="flex-1 flex flex-col items-center py-1 text-slate-400 font-medium">
+            <div class="px-4 py-1 rounded-full mb-0.5">
+                <i class="fa-solid fa-user-nurse text-base"></i>
+            </div>
+            <span class="text-[11px]">Staff (27)</span>
+        </button>
+    </nav>
+</div>
+
+<script>
+    const DEPARTMENTS = [
+        { id: 'ophthal', name: 'Ophthalmology', icon: 'fa-eye', color: 'bg-sky-100 text-sky-700 border-sky-200', bar: 'bg-sky-500' },
+        { id: 'ent', name: 'ENT', icon: 'fa-ear-listen', color: 'bg-indigo-100 text-indigo-700 border-indigo-200', bar: 'bg-indigo-500' },
+        { id: 'omfs', name: 'OMFS / Dental', icon: 'fa-tooth', color: 'bg-amber-100 text-amber-700 border-amber-200', bar: 'bg-amber-500' },
+        { id: 'ortho', name: 'Orthopaedic', icon: 'fa-bone', color: 'bg-orange-100 text-orange-700 border-orange-200', bar: 'bg-orange-500' },
+        { id: 'obg', name: 'OBG', icon: 'fa-person-pregnant', color: 'bg-pink-100 text-pink-700 border-pink-200', bar: 'bg-pink-500' },
+        { id: 'gensurg', name: 'General Surgery', icon: 'fa-scalpel', color: 'bg-teal-100 text-teal-700 border-teal-200', bar: 'bg-teal-600' },
+        { id: 'minor', name: 'Minor Cases', icon: 'fa-bandage', color: 'bg-slate-200 text-slate-700 border-slate-300', bar: 'bg-slate-500' }
+    ];
+
+    const DEFAULT_STAFF = [
+        "Edna", "Nandita", "Ana", "Priyall", "Manjita",
+        "Jane", "Kavita", "Priyanka", "Plaxie", "Milfa",
+        "Lydia", "Tushal", "Prajoti", "Trupti", "Precy",
+        "Radhika", "Siddesh", "Manju", "Komal", "Sweety",
+        "Sonal", "Aditi", "Saieli Naik", "Ruhi", "Saili K",
+        "Anisha", "Sofiya"
+    ];
+
+    let state = {
+        staff: [],
+        logs: [],
+        selectedMonth: new Date().toISOString().slice(0, 7),
+        selectedDept: 'ophthal',
+        selectedStaffIds: [],
+        activeModalNurseId: null,
+        editingLogId: null
+    };
+
+    function showCustomDialog({ title, message, showInput = false, defaultValue = '', confirmText = 'Confirm', isDanger = false }) {
+        return new Promise((resolve) => {
+            const modal = document.getElementById('customDialogModal');
+            const titleEl = document.getElementById('dialogTitle');
+            const msgEl = document.getElementById('dialogMessage');
+            const inputEl = document.getElementById('dialogInput');
+            const cancelBtn = document.getElementById('dialogCancelBtn');
+            const confirmBtn = document.getElementById('dialogConfirmBtn');
+
+            titleEl.textContent = title;
+            msgEl.textContent = message;
+            confirmBtn.textContent = confirmText;
+            confirmBtn.className = isDanger
+                ? 'px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold'
+                : 'px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold';
+
+            if (showInput) {
+                inputEl.classList.remove('hidden');
+                inputEl.value = defaultValue;
+            } else {
+                inputEl.classList.add('hidden');
+            }
+
+            modal.classList.remove('hidden');
+            if (showInput) inputEl.focus();
+
+            const cleanup = (result) => {
+                modal.classList.add('hidden');
+                cancelBtn.onclick = null;
+                confirmBtn.onclick = null;
+                resolve(result);
+            };
+
+            cancelBtn.onclick = () => cleanup(null);
+            confirmBtn.onclick = () => cleanup(showInput ? inputEl.value : true);
+        });
+    }
+
+    function init() {
+        try {
+            const savedData = localStorage.getItem('ot_nursing_tracker_v2');
+            if (savedData) {
+                const parsed = JSON.parse(savedData);
+                state.staff = parsed.staff || [];
+                state.logs = parsed.logs || [];
+            } else {
+                state.staff = DEFAULT_STAFF.map((name, idx) => ({ id: 'nurse_' + (idx + 1), name }));
+                state.logs = [];
+                saveState();
+            }
+        } catch (e) {
+            state.staff = DEFAULT_STAFF.map((name, idx) => ({ id: 'nurse_' + (idx + 1), name }));
+            state.logs = [];
+        }
+
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('caseDate').value = today;
+
+        const filterSelect = document.getElementById('reportDeptFilter');
+        filterSelect.innerHTML = '<option value="ALL">All Departments</option>';
+        DEPARTMENTS.forEach(d => {
+            const opt = document.createElement('option');
+            opt.value = d.id;
+            opt.textContent = d.name;
+            filterSelect.appendChild(opt);
+        });
+
+        updateAllUI();
+    }
+
+    function saveState() {
+        try {
+            localStorage.setItem('ot_nursing_tracker_v2', JSON.stringify({
+                staff: state.staff,
+                logs: state.logs
+            }));
+        } catch (e) {
+            showToast("Use Save Backup in Staff tab to save file!", true);
+        }
+    }
+
+    async function resetDemoData() {
+        const ok = await showCustomDialog({
+            title: 'Reset All Data?',
+            message: 'This will reset the roster to your 27 staff and clear all logged cases.',
+            confirmText: 'Reset',
+            isDanger: true
+        });
+        if (ok) {
+            try { localStorage.removeItem('ot_nursing_tracker_v2'); } catch (e) {}
+            state.logs = [];
+            init();
+            showToast("Roster reset!");
+        }
+    }
+
+    function exportBackupJSON() {
+        const backupData = {
+            app: "OT_Case_Log",
+            exportedAt: new Date().toISOString(),
+            staff: state.staff,
+            logs: state.logs
+        };
+        const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `OT_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("Backup file saved to Downloads!");
+    }
+
+    function importBackupJSON(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const parsed = JSON.parse(e.target.result);
+                if (Array.isArray(parsed.staff) && Array.isArray(parsed.logs)) {
+                    state.staff = parsed.staff;
+                    state.logs = parsed.logs;
+                    saveState();
+                    updateAllUI();
+                    showToast(`Restored ${state.logs.length} cases & ${state.staff.length} staff!`);
+                } else {
+                    showToast("Invalid backup file format", true);
+                }
+            } catch (err) {
+                showToast("Could not read backup file", true);
+            }
+            event.target.value = '';
+        };
+        reader.readAsText(file);
+    }
+
+    function downloadAppHTML() {
+        const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'ot_nursing_tracker.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("Downloaded ot_nursing_tracker.html!");
+    }
+
+    function changeMonth(delta) {
+        const [year, month] = state.selectedMonth.split('-').map(Number);
+        const dateObj = new Date(year, month - 1 + delta, 1);
+        const newYear = dateObj.getFullYear();
+        const newMonth = String(dateObj.getMonth() + 1).padStart(2, '0');
+        state.selectedMonth = `${newYear}-${newMonth}`;
+        
+        const currentPicker = document.getElementById('caseDate').value;
+        if (!currentPicker.startsWith(state.selectedMonth)) {
+            document.getElementById('caseDate').value = `${state.selectedMonth}-01`;
+        }
+        updateAllUI();
+    }
+
+    function formatMonthLabel(monthKey) {
+        const [year, month] = monthKey.split('-');
+        const date = new Date(year, parseInt(month) - 1, 1);
+        return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    }
+
+    function switchTab(tabName) {
+        ['log', 'reports', 'staff'].forEach(t => {
+            document.getElementById(`view-${t}`).classList.add('hidden');
+            const navBtn = document.getElementById(`nav-${t}`);
+            navBtn.classList.remove('text-teal-700', 'font-bold');
+            navBtn.classList.add('text-slate-400', 'font-medium');
+            navBtn.querySelector('div').classList.remove('bg-teal-100');
+        });
+
+        document.getElementById(`view-${tabName}`).classList.remove('hidden');
+        const activeBtn = document.getElementById(`nav-${tabName}`);
+        activeBtn.classList.remove('text-slate-400', 'font-medium');
+        activeBtn.classList.add('text-teal-700', 'font-bold');
+        activeBtn.querySelector('div').classList.add('bg-teal-100');
+
+        updateAllUI();
+    }
+
+    function updateAllUI() {
+        document.getElementById('currentMonthDisplay').textContent = formatMonthLabel(state.selectedMonth);
+        const monthLogs = state.logs.filter(l => l.monthKey === state.selectedMonth);
+        
+        document.getElementById('headerTotalCases').textContent = monthLogs.length;
+        document.getElementById('headerTotalStaff').textContent = state.staff.length;
+        
+        if (monthLogs.length === 0) {
+            document.getElementById('headerTopDept').textContent = '-';
+        } else {
+            const counts = {};
+            monthLogs.forEach(l => counts[l.deptId] = (counts[l.deptId] || 0) + 1);
+            const topDeptId = Object.keys(counts).reduce((a, b) => counts[a] > counts[b] ? a : b);
+            const deptObj = DEPARTMENTS.find(d => d.id === topDeptId);
+            document.getElementById('headerTopDept').textContent = deptObj ? deptObj.name.split(' ')[0] : '-';
+        }
+
+        renderDeptSelector();
+        renderStaffSelector();
+        renderRecentLogs(monthLogs);
+        renderReports(monthLogs);
+        renderStaffManagement(monthLogs);
+    }
+
+    function renderDeptSelector() {
+        const grid = document.getElementById('deptGrid');
+        grid.innerHTML = DEPARTMENTS.map(dept => {
+            const isSelected = state.selectedDept === dept.id;
+            return `
+                <button type="button" onclick="selectDept('${dept.id}')" 
+                    class="flex items-center space-x-2 p-2.5 rounded-xl border text-left transition-all ripple ${isSelected ? 'bg-teal-700 text-white border-teal-700 shadow-sm font-bold' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 font-medium'}">
+                    <i class="fa-solid ${dept.icon} w-4 text-center ${isSelected ? 'text-teal-200' : 'text-teal-600'}"></i>
+                    <span class="text-xs truncate">${dept.name}</span>
+                </button>
+            `;
+        }).join('');
+    }
+
+    function selectDept(deptId) {
+        state.selectedDept = deptId;
+        renderDeptSelector();
+    }
+
+    function renderStaffSelector() {
+        const query = document.getElementById('staffSearchLog').value.toLowerCase();
+        const grid = document.getElementById('staffSelectGrid');
+        const filtered = state.staff.filter(s => s.name.toLowerCase().includes(query));
+        
+        grid.innerHTML = filtered.map(nurse => {
+            const isSelected = state.selectedStaffIds.includes(nurse.id);
+            return `
+                <button type="button" onclick="toggleStaffSelection('${nurse.id}')"
+                    class="flex items-center justify-between px-2.5 py-2 rounded-lg border text-xs transition-all ${isSelected ? 'bg-teal-100 border-teal-600 text-teal-900 font-bold' : 'bg-white border-slate-200 text-slate-700'}">
+                    <span class="truncate pr-1">${nurse.name}</span>
+                    ${isSelected ? '<i class="fa-solid fa-circle-check text-teal-600"></i>' : '<i class="fa-regular fa-circle text-slate-300"></i>'}
+                </button>
+            `;
+        }).join('');
+    }
+
+    function toggleStaffSelection(nurseId) {
+        const idx = state.selectedStaffIds.indexOf(nurseId);
+        if (idx > -1) {
+            state.selectedStaffIds.splice(idx, 1);
+        } else {
+            state.selectedStaffIds.push(nurseId);
+        }
+        renderStaffSelector();
+    }
+
+    function saveCaseLog() {
+        const dateVal = document.getElementById('caseDate').value;
+        const noteVal = document.getElementById('caseNote').value.trim();
+
+        if (!dateVal) {
+            showToast("Please select a date", true);
+            return;
+        }
+        if (state.selectedStaffIds.length === 0) {
+            showToast("Select at least 1 nursing staff", true);
+            return;
+        }
+
+        const monthKey = dateVal.slice(0, 7);
+
+        if (state.editingLogId) {
+            const idx = state.logs.findIndex(l => l.id === state.editingLogId);
+            if (idx > -1) {
+                state.logs[idx] = {
+                    ...state.logs[idx],
+                    date: dateVal,
+                    monthKey: monthKey,
+                    deptId: state.selectedDept,
+                    staffIds: [...state.selectedStaffIds],
+                    note: noteVal
+                };
+            }
+            cancelEditCase(false);
+            showToast("Case Entry Updated!");
+        } else {
+            const newLog = {
+                id: 'log_' + Date.now(),
+                date: dateVal,
+                monthKey: monthKey,
+                deptId: state.selectedDept,
+                staffIds: [...state.selectedStaffIds],
+                note: noteVal
+            };
+            state.logs.unshift(newLog);
+            showToast("OT Case Logged Successfully!");
+        }
+
+        state.selectedMonth = monthKey;
+        state.selectedStaffIds = [];
+        document.getElementById('caseNote').value = '';
+        document.getElementById('staffSearchLog').value = '';
+        
+        saveState();
+        updateAllUI();
+    }
+
+    function editLog(logId) {
+        const log = state.logs.find(l => l.id === logId);
+        if (!log) return;
+
+        state.editingLogId = logId;
+        state.selectedDept = log.deptId;
+        state.selectedStaffIds = [...log.staffIds];
+        document.getElementById('caseDate').value = log.date;
+        document.getElementById('caseNote').value = log.note || '';
+
+        document.getElementById('submitCaseBtnText').textContent = 'Update Case Entry';
+        document.getElementById('cancelEditBtn').classList.remove('hidden');
+
+        updateAllUI();
+        document.getElementById('view-log').scrollIntoView({ behavior: 'smooth' });
+        showToast("Editing entry—make changes & tap Update");
+    }
+
+    function cancelEditCase(resetForm = true) {
+        state.editingLogId = null;
+        document.getElementById('submitCaseBtnText').textContent = 'Save Case Entry';
+        document.getElementById('cancelEditBtn').classList.add('hidden');
+        if (resetForm) {
+            state.selectedStaffIds = [];
+            document.getElementById('caseNote').value = '';
+            updateAllUI();
+        }
+    }
+
+    async function deleteLog(logId) {
+        const ok = await showCustomDialog({
+            title: 'Delete Case Entry?',
+            message: 'Are you sure you want to remove this logged case?',
+            confirmText: 'Delete',
+            isDanger: true
+        });
+        if (ok) {
+            if (state.editingLogId === logId) cancelEditCase();
+            state.logs = state.logs.filter(l => l.id !== logId);
+            saveState();
+            updateAllUI();
+            showToast("Entry deleted");
+        }
+    }
+
+    function renderRecentLogs(monthLogs) {
+        const list = document.getElementById('recentLogsList');
+        document.getElementById('recentCountBadge').textContent = `${monthLogs.length} cases`;
+
+        if (monthLogs.length === 0) {
+            list.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">No cases logged for ${formatMonthLabel(state.selectedMonth)} yet.</p>`;
+            return;
+        }
+
+        list.innerHTML = monthLogs.slice(0, 25).map(log => {
+            const dept = DEPARTMENTS.find(d => d.id === log.deptId) || DEPARTMENTS[0];
+            const nurseNames = log.staffIds.map(id => {
+                const s = state.staff.find(st => st.id === id);
+                return s ? s.name : 'Unknown';
+            }).join(', ');
+            const isBeingEdited = state.editingLogId === log.id;
+
+            return `
+                <div class="p-3 rounded-xl ${isBeingEdited ? 'bg-amber-50 border-amber-300' : 'bg-slate-50 border-slate-100'} border flex justify-between items-start">
+                    <div class="space-y-1 pr-2">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border ${dept.color}">${dept.name}</span>
+                            <span class="text-[11px] text-slate-400 font-medium">${log.date}</span>
+                        </div>
+                        <p class="text-xs font-bold text-slate-800"><i class="fa-solid fa-user-nurse text-teal-600 mr-1"></i> ${nurseNames}</p>
+                        ${log.note ? `<p class="text-[11px] text-slate-500 italic">"${log.note}"</p>` : ''}
+                    </div>
+                    <div class="flex items-center space-x-1 shrink-0">
+                        <button onclick="editLog('${log.id}')" title="Edit Entry" class="text-slate-400 hover:text-teal-600 p-1.5">
+                            <i class="fa-solid fa-pen-to-square text-xs"></i>
+                        </button>
+                        <button onclick="deleteLog('${log.id}')" title="Delete Entry" class="text-slate-400 hover:text-rose-500 p-1.5">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function renderReports(monthLogs = null) {
+        if (!monthLogs) monthLogs = state.logs.filter(l => l.monthKey === state.selectedMonth);
+        
+        const deptList = document.getElementById('deptReportList');
+        const total = monthLogs.length || 1;
+
+        deptList.innerHTML = DEPARTMENTS.map(dept => {
+            const count = monthLogs.filter(l => l.deptId === dept.id).length;
+            const pct = monthLogs.length === 0 ? 0 : Math.round((count / total) * 100);
+            return `
+                <div onclick="openDeptModal('${dept.id}')" class="cursor-pointer hover:bg-slate-50 p-1.5 -mx-1.5 rounded-xl transition-colors">
+                    <div class="flex justify-between text-xs font-semibold mb-1">
+                        <span class="text-slate-700 flex items-center">
+                            <i class="fa-solid ${dept.icon} w-4 text-teal-600 mr-1"></i> ${dept.name}
+                            <i class="fa-solid fa-chevron-right text-[9px] text-slate-400 ml-1.5"></i>
+                        </span>
+                        <span class="text-slate-900 font-bold">${count} <span class="text-slate-400 font-normal">(${pct}%)</span></span>
+                    </div>
+                    <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                        <div class="${dept.bar} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        const filterDept = document.getElementById('reportDeptFilter').value;
+        const staffReportList = document.getElementById('staffReportList');
+
+        const rankedStaff = state.staff.map(nurse => {
+            const count = monthLogs.filter(l => {
+                const inStaff = l.staffIds.includes(nurse.id);
+                const inDept = filterDept === 'ALL' || l.deptId === filterDept;
+                return inStaff && inDept;
+            }).length;
+            return { ...nurse, count };
+        }).sort((a, b) => b.count - a.count);
+
+        staffReportList.innerHTML = rankedStaff.map((nurse, index) => `
+            <div onclick="openStaffModal('${nurse.id}')" class="py-2.5 flex items-center justify-between cursor-pointer hover:bg-slate-50 px-1 rounded-lg">
+                <div class="flex items-center space-x-2.5">
+                    <span class="w-5 text-xs font-bold ${index < 3 && nurse.count > 0 ? 'text-teal-600' : 'text-slate-400'}">${index + 1}.</span>
+                    <span class="text-xs font-semibold text-slate-800">${nurse.name}</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${nurse.count > 0 ? 'bg-teal-100 text-teal-800' : 'bg-slate-100 text-slate-400'}">
+                        ${nurse.count} cases
+                    </span>
+                    <i class="fa-solid fa-chevron-right text-[10px] text-slate-300"></i>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function renderStaffManagement(monthLogs) {
+        document.getElementById('rosterCount').textContent = state.staff.length;
+        document.getElementById('nav-staff').querySelector('span').textContent = `Staff (${state.staff.length})`;
+
+        const list = document.getElementById('staffManageList');
+        list.innerHTML = state.staff.map((nurse, idx) => {
+            const count = monthLogs.filter(l => l.staffIds.includes(nurse.id)).length;
+            return `
+                <div onclick="openStaffModal('${nurse.id}')" class="py-3 flex items-center justify-between cursor-pointer hover:bg-slate-50 px-1">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-7 h-7 rounded-full bg-teal-100 text-teal-800 font-bold text-xs flex items-center justify-center">
+                            ${idx + 1}
+                        </div>
+                        <span class="text-xs font-bold text-slate-800">${nurse.name}</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-[11px] text-slate-500">${count} this mo.</span>
+                        <i class="fa-solid fa-ellipsis-vertical text-slate-400 px-1"></i>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function addNurse() {
+        const input = document.getElementById('newNurseName');
+        const name = input.value.trim();
+        if (!name) return;
+
+        state.staff.push({
+            id: 'nurse_' + Date.now(),
+            name: name
+        });
+        input.value = '';
+        saveState();
+        updateAllUI();
+        showToast("Nursing staff added!");
+    }
+
+    function openStaffModal(nurseId) {
+        const nurse = state.staff.find(s => s.id === nurseId);
+        if (!nurse) return;
+
+        state.activeModalNurseId = nurseId;
+        document.getElementById('modalNurseName').textContent = nurse.name;
+        document.getElementById('modalMonthLabel').textContent = `Cases Assisted in ${formatMonthLabel(state.selectedMonth)}`;
+
+        const monthLogs = state.logs.filter(l => l.monthKey === state.selectedMonth && l.staffIds.includes(nurseId));
+        
+        const breakdownHTML = DEPARTMENTS.map(dept => {
+            const count = monthLogs.filter(l => l.deptId === dept.id).length;
+            return `
+                <div class="flex justify-between items-center p-2 rounded-lg bg-slate-50 border border-slate-100">
+                    <span class="text-xs font-semibold text-slate-700 flex items-center">
+                        <i class="fa-solid ${dept.icon} w-5 text-teal-600"></i> ${dept.name}
+                    </span>
+                    <span class="text-xs font-bold px-2 py-0.5 rounded ${count > 0 ? 'bg-teal-600 text-white' : 'bg-slate-200 text-slate-500'}">
+                        ${count}
+                    </span>
+                </div>
+            `;
+        }).join('');
+
+        document.getElementById('modalDeptBreakdown').innerHTML = breakdownHTML + `
+            <div class="flex justify-between items-center pt-2 border-t border-slate-200 mt-2">
+                <span class="text-xs font-bold text-slate-800 uppercase">Total Cases Assisted</span>
+                <span class="text-base font-extrabold text-teal-700">${monthLogs.length}</span>
+            </div>
+        `;
+
+        document.getElementById('modalSpecificCount').textContent = `${monthLogs.length} cases`;
+        const casesContainer = document.getElementById('modalSpecificCasesList');
+        if (monthLogs.length === 0) {
+            casesContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-3 bg-slate-50 rounded-xl">No cases assisted in ${formatMonthLabel(state.selectedMonth)}.</p>`;
+        } else {
+            casesContainer.innerHTML = monthLogs.map(log => {
+                const dept = DEPARTMENTS.find(d => d.id === log.deptId) || DEPARTMENTS[0];
+                const coStaff = log.staffIds
+                    .filter(id => id !== nurseId)
+                    .map(id => {
+                        const s = state.staff.find(st => st.id === id);
+                        return s ? s.name : '';
+                    })
+                    .filter(Boolean);
+                return `
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${dept.color}">${dept.name}</span>
+                            <span class="text-[11px] font-semibold text-slate-500">${log.date}</span>
+                        </div>
+                        <p class="text-xs font-bold text-slate-800">${log.note ? log.note : '<span class="text-slate-400 font-normal italic">No procedure name noted</span>'}</p>
+                        ${coStaff.length > 0 ? `<p class="text-[10px] text-slate-500">Assisted with: ${coStaff.join(', ')}</p>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        document.getElementById('staffModal').classList.remove('hidden');
+    }
+
+    function openDeptModal(deptId) {
+        const dept = DEPARTMENTS.find(d => d.id === deptId);
+        if (!dept) return;
+        const deptLogs = state.logs.filter(l => l.monthKey === state.selectedMonth && l.deptId === deptId);
+        
+        document.getElementById('deptModalTitle').textContent = dept.name;
+        document.getElementById('deptModalSubtitle').textContent = `${deptLogs.length} cases in ${formatMonthLabel(state.selectedMonth)}`;
+        
+        const listEl = document.getElementById('deptModalCasesList');
+        if (deptLogs.length === 0) {
+            listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No ${dept.name} cases logged for ${formatMonthLabel(state.selectedMonth)}.</p>`;
+        } else {
+            listEl.innerHTML = deptLogs.map(log => {
+                const nurses = log.staffIds.map(id => {
+                    const s = state.staff.find(st => st.id === id);
+                    return s ? s.name : 'Unknown';
+                }).join(', ');
+                return `
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold text-slate-800">${log.note ? log.note : '<span class="text-slate-400 font-normal italic">Procedure not specified</span>'}</span>
+                            <span class="text-[11px] font-semibold text-slate-500 shrink-0 ml-2">${log.date}</span>
+                        </div>
+                        <p class="text-[11px] text-teal-700 font-medium"><i class="fa-solid fa-user-nurse mr-1"></i> ${nurses}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+        document.getElementById('deptModal').classList.remove('hidden');
+    }
+
+    function closeDeptModal() {
+        document.getElementById('deptModal').classList.add('hidden');
+    }
+
+    function closeStaffModal() {
+        document.getElementById('staffModal').classList.add('hidden');
+        state.activeModalNurseId = null;
+    }
+
+    async function renameCurrentModalNurse() {
+        const nurse = state.staff.find(s => s.id === state.activeModalNurseId);
+        if (!nurse) return;
+        const newName = await showCustomDialog({
+            title: 'Rename Nursing Staff',
+            message: 'Enter the updated name below:',
+            showInput: true,
+            defaultValue: nurse.name,
+            confirmText: 'Save Name'
+        });
+        if (newName && newName.trim()) {
+            nurse.name = newName.trim();
+            saveState();
+            updateAllUI();
+            openStaffModal(nurse.id);
+            showToast("Name updated!");
+        }
+    }
+
+    async function deleteCurrentModalNurse() {
+        const ok = await showCustomDialog({
+            title: 'Remove Staff Member?',
+            message: 'Remove this nurse from the active OT roster?',
+            confirmText: 'Remove',
+            isDanger: true
+        });
+        if (ok) {
+            state.staff = state.staff.filter(s => s.id !== state.activeModalNurseId);
+            saveState();
+            closeStaffModal();
+            updateAllUI();
+            showToast("Staff removed");
+        }
+    }
+
+    function exportCSV() {
+        const monthLogs = state.logs.filter(l => l.monthKey === state.selectedMonth);
+        let csv = `OT Nursing Assistance Report - ${formatMonthLabel(state.selectedMonth)}\n\n`;
+        csv += "Staff Name," + DEPARTMENTS.map(d => d.name).join(",") + ",Total Cases\n";
+
+        state.staff.forEach(nurse => {
+            const row = [ `"${nurse.name}"` ];
+            let total = 0;
+            DEPARTMENTS.forEach(dept => {
+                const c = monthLogs.filter(l => l.staffIds.includes(nurse.id) && l.deptId === dept.id).length;
+                row.push(c);
+                total += c;
+            });
+            row.push(total);
+            csv += row.join(",") + "\n";
+        });
+
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `OT_Nursing_Report_${state.selectedMonth}.csv`;
+        a.click();
+        showToast("CSV Report Downloaded!");
+    }
+
+    function showToast(msg, isError = false) {
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toastMsg');
+        toastMsg.textContent = msg;
+        toast.classList.remove('opacity-0');
+        setTimeout(() => toast.classList.add('opacity-0'), 2500);
+    }
+
+    init();
+</script>
+</body>
+</html>
